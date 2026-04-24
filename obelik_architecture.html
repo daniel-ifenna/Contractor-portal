@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OBELIK — Contractor Portal Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --dark: #0f1a14;
+    --forest: #1a3a2a;
+    --mid: #2e6b4f;
+    --light: #4a9e76;
+    --cream: #f5f2ec;
+    --warm: #e8e3d8;
+    --amber: #d4a843;
+    --amber-light: #f5e9c8;
+    --red: #c0392b;
+    --red-light: #fae9e7;
+    --green-light: #e1f5ee;
+    --gray: #8a8a85;
+    --gray-light: #f0ede8;
+    --border: rgba(26,58,42,0.12);
+    --border-strong: rgba(26,58,42,0.25);
+  }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--forest);
+    padding: 28px 48px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--mid);
+  }
+  .header-left { display: flex; flex-direction: column; gap: 4px; }
+  .brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--light);
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.1;
+  }
+  .header h1 span {
+    font-style: italic;
+    color: var(--light);
+  }
+  .header-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(245,242,236,0.45);
+    letter-spacing: 0.1em;
+    text-align: right;
+  }
+
+  /* MAIN LAYOUT */
+  .page { padding: 40px 48px 60px; max-width: 1280px; margin: 0 auto; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--border-strong);
+  }
+
+  /* LOGIN TIER */
+  .login-tier {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .login-card {
+    background: var(--forest);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .login-card.manager::before { background: var(--amber); }
+  .login-card.contractor::before { background: var(--light); }
+  .login-card.vendor::before { background: #7b8eaa; }
+  .login-card.existing { opacity: 0.5; }
+  .login-card.existing::after {
+    content: 'ALREADY BUILT';
+    position: absolute;
+    top: 12px; right: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--amber);
+    border: 0.5px solid var(--amber);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .login-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,242,236,0.5);
+  }
+  .login-name {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--cream);
+  }
+  .login-desc {
+    font-size: 12px;
+    color: rgba(245,242,236,0.55);
+    line-height: 1.5;
+    margin-top: 2px;
+  }
+  .this-build {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    background: var(--light);
+    color: var(--dark);
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* ARROW DOWN */
+  .arrow-down {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: -12px 0 8px;
+    position: relative;
+  }
+  .arrow-down svg { color: var(--mid); }
+
+  /* ROLES GRID */
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .role-card {
+    background: white;
+    border: 0.5px solid var(--border-strong);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .role-card:hover { box-shadow: 0 4px 20px rgba(26,58,42,0.1); }
+  .role-header {
+    padding: 16px 18px 14px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .role-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--gray);
+    margin-bottom: 4px;
+  }
+  .role-title {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--forest);
+    line-height: 1.2;
+  }
+  .role-subtitle {
+    font-size: 11px;
+    color: var(--gray);
+    margin-top: 3px;
+  }
+  .role-body { padding: 14px 18px; }
+  .role-attr {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    color: var(--dark);
+    line-height: 1.4;
+  }
+  .role-attr:last-child { margin-bottom: 0; }
+  .attr-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--mid);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  /* PERMISSION MATRIX */
+  .matrix-wrap {
+    background: white;
+    border: 0.5px solid var(--border-strong);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .matrix-table thead tr {
+    background: var(--forest);
+  }
+  .matrix-table thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+    color: rgba(245,242,236,0.7);
+    text-transform: uppercase;
+  }
+  .matrix-table thead th:first-child { color: var(--cream); }
+  .matrix-table thead th.role-col {
+    text-align: center;
+    width: 14%;
+  }
+  .matrix-table tbody tr {
+    border-bottom: 0.5px solid var(--border);
+    transition: background 0.1s;
+  }
+  .matrix-table tbody tr:last-child { border-bottom: none; }
+  .matrix-table tbody tr:hover { background: var(--gray-light); }
+  .matrix-table tbody tr.group-header td {
+    background: var(--warm);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mid);
+    padding: 7px 16px;
+    font-weight: 500;
+  }
+  .matrix-table td {
+    padding: 10px 16px;
+    color: var(--dark);
+    vertical-align: middle;
+  }
+  .module-name {
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--forest);
+  }
+  .module-note {
+    font-size: 11px;
+    color: var(--gray);
+    margin-top: 1px;
+  }
+  .badge-cell { text-align: center; }
+  .badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .badge-full { background: var(--green-light); color: #085041; }
+  .badge-read { background: var(--amber-light); color: #7a5a10; }
+  .badge-none { background: var(--gray-light); color: #9a9a95; }
+  .badge-init { background: #e8f0fb; color: #1a4a8a; }
+  .badge-sign { background: #f0e8fb; color: #4a1a8a; }
+  .badge-special {
+    background: var(--green-light);
+    color: #085041;
+    border: 0.5px dashed #1D9E75;
+  }
+
+  /* FLOWS SECTION */
+  .flows-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+  .flow-card {
+    background: white;
+    border: 0.5px solid var(--border-strong);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .flow-card-header {
+    background: var(--warm);
+    padding: 14px 20px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .flow-card-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: var(--forest);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .flow-card-icon svg { color: var(--light); }
+  .flow-card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--forest);
+  }
+  .flow-body { padding: 16px 20px; }
+
+  /* FLOW STEPS */
+  .flow-step {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid var(--border);
+    position: relative;
+  }
+  .flow-step:last-child { border-bottom: none; padding-bottom: 0; }
+  .step-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .step-dot {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .step-dot.contractor { background: var(--green-light); color: #085041; }
+  .step-dot.manager { background: var(--amber-light); color: #7a5a10; }
+  .step-dot.system { background: var(--red-light); color: #7a1a10; }
+  .step-dot.qs { background: #e8f0fb; color: #1a4a8a; }
+  .step-line {
+    width: 1px; flex: 1;
+    background: var(--border);
+    min-height: 8px;
+    margin: 2px 0;
+  }
+  .step-content { flex: 1; padding-bottom: 4px; }
+  .step-who {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .step-who.contractor { color: #085041; }
+  .step-who.manager { color: #7a5a10; }
+  .step-who.system { color: #7a1a10; font-weight: 500; }
+  .step-who.qs { color: #1a4a8a; }
+  .step-title { font-size: 12.5px; font-weight: 500; color: var(--dark); line-height: 1.3; }
+  .step-desc { font-size: 11px; color: var(--gray); line-height: 1.4; margin-top: 2px; }
+  .gate-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 8.5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+  .gate-hard { background: var(--red-light); color: #7a1a10; border: 0.5px solid #c0392b; }
+  .gate-mgr { background: var(--amber-light); color: #7a5a10; }
+  .gate-auto { background: var(--green-light); color: #085041; }
+
+  /* PAYMENT FLOW DIAGRAM */
+  .payment-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 16px 0 8px;
+    overflow-x: auto;
+  }
+  .pf-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 80px;
+    flex: 1;
+  }
+  .pf-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .pf-icon.client { background: #e8f0fb; }
+  .pf-icon.escrow { background: var(--amber-light); }
+  .pf-icon.wallet { background: var(--green-light); }
+  .pf-icon.bank { background: var(--gray-light); }
+  .pf-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-align: center;
+    color: var(--forest);
+    font-weight: 500;
+  }
+  .pf-sublabel {
+    font-size: 9px;
+    color: var(--gray);
+    text-align: center;
+    line-height: 1.3;
+  }
+  .pf-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    padding: 0 4px;
+  }
+  .pf-line {
+    width: 32px; height: 1px;
+    background: var(--border-strong);
+    position: relative;
+  }
+  .pf-arrow-label {
+    font-size: 9px;
+    color: var(--gray);
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* BOQ LOGIC */
+  .boq-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    margin-top: 4px;
+  }
+  .boq-table thead th {
+    background: var(--warm);
+    padding: 7px 10px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mid);
+    border-bottom: 0.5px solid var(--border);
+  }
+  .boq-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 0.5px solid var(--border);
+    vertical-align: middle;
+    color: var(--dark);
+    line-height: 1.35;
+  }
+  .boq-table tbody tr:last-child td { border-bottom: none; }
+  .boq-table tbody tr:nth-child(even) td { background: rgba(245,242,236,0.5); }
+  .route-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .route-qs { background: var(--green-light); color: #085041; }
+  .route-mgr { background: var(--amber-light); color: #7a5a10; }
+
+  /* VENDOR SECTION */
+  .vendor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+  .vendor-card {
+    background: white;
+    border: 0.5px solid var(--border-strong);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .vendor-header {
+    background: var(--forest);
+    padding: 14px 20px;
+    border-bottom: 0.5px solid var(--mid);
+  }
+  .vendor-header-title {
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--cream);
+  }
+  .vendor-header-sub {
+    font-size: 11px;
+    color: rgba(245,242,236,0.5);
+    margin-top: 2px;
+  }
+  .vendor-body { padding: 16px 20px; }
+  .access-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 0.5px solid var(--border);
+    font-size: 12px;
+  }
+  .access-row:last-child { border-bottom: none; }
+  .access-label { color: var(--dark); }
+  .access-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+  .access-yes { background: var(--green-light); color: #085041; }
+  .access-read { background: var(--amber-light); color: #7a5a10; }
+  .access-no { background: var(--gray-light); color: #9a9a95; }
+
+  /* LINK BOX */
+  .link-example {
+    background: var(--warm);
+    border: 0.5px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 10px;
+  }
+  .link-example-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 6px;
+  }
+  .link-url {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid);
+    background: white;
+    border: 0.5px solid var(--border-strong);
+    padding: 6px 10px;
+    border-radius: 5px;
+    word-break: break-all;
+    line-height: 1.5;
+  }
+  .link-note {
+    font-size: 10.5px;
+    color: var(--gray);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* ONBOARDING HARD GATE CALLOUT */
+  .gate-callout {
+    background: var(--red-light);
+    border: 0.5px solid var(--red);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .gate-callout-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .gate-callout-text { font-size: 11.5px; color: #7a1a10; line-height: 1.5; }
+  .gate-callout-text strong { font-weight: 600; }
+
+  /* FOOTER */
+  .footer {
+    background: var(--dark);
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+  .footer-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: rgba(245,242,236,0.35);
+  }
+  .footer-note {
+    font-size: 11px;
+    color: rgba(245,242,236,0.25);
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--gray);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="brand">OBELIK · Contractor Portal</span>
+    <h1>Role-Based <span>Architecture</span></h1>
+  </div>
+  <div class="header-meta">
+    Anambra City Park · Ref F26AF821<br>
+    Contractor Portal Build Specification
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- LOGIN TIER -->
+  <div class="section-label">01 · Login tier — three doors, one platform</div>
+  <div class="login-tier">
+    <div class="login-card manager existing">
+      <span class="login-type">Login type 01</span>
+      <span class="login-name">Manager</span>
+      <p class="login-desc">Firm account owner. Full access, escrow wallet, team invite, payment release, project setup.</p>
+    </div>
+    <div class="login-card contractor">
+      <span class="login-type">Login type 02</span>
+      <span class="login-name">Contractor</span>
+      <p class="login-desc">Invited team member. Role-filtered portal. Four distinct roles, each with a purpose-built sidebar and dashboard.</p>
+      <span class="this-build">THIS BUILD</span>
+    </div>
+    <div class="login-card vendor existing">
+      <span class="login-type">Login type 03</span>
+      <span class="login-name">Vendor</span>
+      <p class="login-desc">Subcontractor, supplier, or Client PM. Minimal scope-limited portal. Joins via shareable link or direct invite.</p>
+    </div>
+  </div>
+
+  <!-- ROLES -->
+  <div class="section-label">02 · Four contractor roles — assigned at invite, cannot be self-changed</div>
+  <div class="roles-grid">
+    <div class="role-card">
+      <div class="role-header">
+        <div class="role-num">ROLE 01</div>
+        <div class="role-title">Site Manager</div>
+        <div class="role-subtitle">Operations lead</div>
+      </div>
+      <div class="role-body">
+        <div class="role-attr"><div class="attr-dot"></div>Full control of site operations, diary, drawings</div>
+        <div class="role-attr"><div class="attr-dot"></div>Raises Material Requests against BOQ</div>
+        <div class="role-attr"><div class="attr-dot"></div>Initiates payment claims with site evidence</div>
+        <div class="role-attr"><div class="attr-dot"></div>Confirms vendor deliveries to site</div>
+        <div class="role-attr"><div class="attr-dot"></div>Reads budget and escrow balance — cannot withdraw</div>
+      </div>
+    </div>
+    <div class="role-card">
+      <div class="role-header">
+        <div class="role-num">ROLE 02</div>
+        <div class="role-title">QS / Commercial</div>
+        <div class="role-subtitle">Finance and procurement lead</div>
+      </div>
+      <div class="role-body">
+        <div class="role-attr"><div class="attr-dot"></div>Validates MRs against BOQ, approves within scope</div>
+        <div class="role-attr"><div class="attr-dot"></div>Invites vendors, scores quotes, awards contracts</div>
+        <div class="role-attr"><div class="attr-dot"></div>Prices and formally submits payment claims</div>
+        <div class="role-attr"><div class="attr-dot"></div>Full access to Budget, Costs, and Escrow view</div>
+        <div class="role-attr"><div class="attr-dot"></div>Raises Change Orders when variation detected</div>
+      </div>
+    </div>
+    <div class="role-card">
+      <div class="role-header">
+        <div class="role-num">ROLE 03</div>
+        <div class="role-title">HSE Officer</div>
+        <div class="role-subtitle">Safety management</div>
+      </div>
+      <div class="role-body">
+        <div class="role-attr"><div class="attr-dot"></div>Full control of HSE module — Risk Matrix, Toolbox Talks</div>
+        <div class="role-attr"><div class="attr-dot"></div>Manages Incident Log and Near Miss reports</div>
+        <div class="role-attr"><div class="attr-dot"></div>Owns HSE induction records for all team members</div>
+        <div class="role-attr"><div class="attr-dot"></div>Full access to Issues & Risks register</div>
+        <div class="role-attr"><div class="attr-dot"></div>No access to Finance, Procurement, or QA sign-off</div>
+      </div>
+    </div>
+    <div class="role-card">
+      <div class="role-header">
+        <div class="role-num">ROLE 04</div>
+        <div class="role-title">Clerk of Works</div>
+        <div class="role-subtitle">Quality sign-off authority</div>
+      </div>
+      <div class="role-body">
+        <div class="role-attr"><div class="attr-dot"></div>Only role (with Manager) that can PASS/HOLD/FAIL ITP items</div>
+        <div class="role-attr"><div class="attr-dot"></div>Full access to Drawings and Site Diary</div>
+        <div class="role-attr"><div class="attr-dot"></div>Raises and closes NCRs</div>
+        <div class="role-attr"><div class="attr-dot"></div>Reads HSE — no write access</div>
+        <div class="role-attr"><div class="attr-dot"></div>No access to Finance, Procurement, or Escrow</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERMISSION MATRIX -->
+  <div class="section-label">03 · Module permission matrix</div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div>Full access</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#d4a843"></div>Read only</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e0ddd8"></div>No access</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#378ADD"></div>Initiate only</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7b5dd4"></div>Sign-off authority</div>
+  </div>
+  <div class="matrix-wrap">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th style="width:30%">Module</th>
+          <th class="role-col">Site Manager</th>
+          <th class="role-col">QS / Commercial</th>
+          <th class="role-col">HSE Officer</th>
+          <th class="role-col">Clerk of Works</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-header"><td colspan="5">Overview</td></tr>
+        <tr>
+          <td><div class="module-name">Dashboard</div><div class="module-note">Role-filtered KPIs</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+        </tr>
+        <tr class="group-header"><td colspan="5">Programme</td></tr>
+        <tr>
+          <td><div class="module-name">Milestones</div><div class="module-note">ITP HOLD blocks WBS tasks</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+        </tr>
+        <tr>
+          <td><div class="module-name">WBS / Gantt</div><div class="module-note">Blocked by ITP HOLD enforcement</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+        </tr>
+        <tr class="group-header"><td colspan="5">Operations</td></tr>
+        <tr>
+          <td><div class="module-name">Procurement</div><div class="module-note">BOQ-validated MRs, vendor invite link</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-none">None</span></td>
+          <td class="badge-cell"><span class="badge badge-none">None</span></td>
+        </tr>
+        <tr>
+          <td><div class="module-name">Site Diary</div><div class="module-note">Daily logs, photos, labour count</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-none">None</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+        </tr>
+        <tr>
+          <td><div class="module-name">Drawings</div><div class="module-note">IFC / As-Built / Superseded</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+        </tr>
+        <tr class="group-header"><td colspan="5">Quality & Safety</td></tr>
+        <tr>
+          <td><div class="module-name">QA / QC — ITP</div><div class="module-note">HOLD enforcement, requires Toolbox Talk prerequisite</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-sign">Sign-off only</span></td>
+        </tr>
+        <tr>
+          <td><div class="module-name">QA / QC — NCR</div><div class="module-note">Raised → Assigned → Root Cause → Closed</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+        </tr>
+        <tr>
+          <td><div class="module-name">HSE</div><div class="module-note">Risk Matrix, Toolbox Talks, Incidents</div></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-none">None</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+        </tr>
+        <tr>
+          <td><div class="module-name">Issues & Risks</div><div class="module-note">Risk register with L×C scoring</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+        </tr>
+        <tr class="group-header"><td colspan="5">Finance</td></tr>
+        <tr>
+          <td><div class="module-name">Budget & Costs</div><div class="module-note">Milestone Budget vs Actual, Cost Log</div></td>
+          <td class="badge-cell"><span class="badge badge-read">Read — cost codes</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-none">None</span></td>
+          <td class="badge-cell"><span class="badge badge-none">None</span></td>
+        </tr>
+        <tr>
+          <td><div class="module-name">Escrow Wallet</div><div class="module-note">Balance visible — withdrawal is Manager-only</div></td>
+          <td class="badge-cell"><span class="badge badge-read">Read — balance</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full view</span></td>
+          <td class="badge-cell"><span class="badge badge-none">None</span></td>
+          <td class="badge-cell"><span class="badge badge-none">None</span></td>
+        </tr>
+        <tr>
+          <td><div class="module-name">Payment Claims</div><div class="module-note">QS owns submission — Site Manager provides evidence</div></td>
+          <td class="badge-cell"><span class="badge badge-init">Initiate</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full — owns claim</span></td>
+          <td class="badge-cell"><span class="badge badge-none">None</span></td>
+          <td class="badge-cell"><span class="badge badge-none">None</span></td>
+        </tr>
+        <tr class="group-header"><td colspan="5">Team & Docs</td></tr>
+        <tr>
+          <td><div class="module-name">Team</div><div class="module-note">View only — invites are Manager-side</div></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+        </tr>
+        <tr>
+          <td><div class="module-name">Documents</div><div class="module-note">BOQ, Specs, Contracts, Correspondence</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+        </tr>
+        <tr>
+          <td><div class="module-name">Site Photos</div><div class="module-note">Linked to ITP, Diary, NCR</div></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-read">Read</span></td>
+          <td class="badge-cell"><span class="badge badge-full">Full</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FLOWS -->
+  <div class="section-label">04 · Key process flows</div>
+  <div class="flows-grid">
+
+    <!-- ONBOARDING FLOW -->
+    <div class="flow-card">
+      <div class="flow-card-header">
+        <div class="flow-card-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <div class="flow-card-title">Team onboarding flow</div>
+        </div>
+      </div>
+      <div class="flow-body">
+        <div class="flow-step">
+          <div class="step-connector"><div class="step-dot manager">M</div><div class="step-line"></div></div>
+          <div class="step-content">
+            <div class="step-who manager">Manager system (existing)</div>
+            <div class="step-title">Invite sent — role assigned</div>
+            <div class="step-desc">Manager selects login type, role, and email. Personalised invite link generated.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-connector"><div class="step-dot contractor">C</div><div class="step-line"></div></div>
+          <div class="step-content">
+            <div class="step-who contractor">Invitee</div>
+            <div class="step-title">Accept invite — create account</div>
+            <div class="step-desc">Clicks link, sets password, confirms role. Account created. No module access yet.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-connector"><div class="step-dot system">!</div><div class="step-line"></div></div>
+          <div class="step-content">
+            <div class="step-who system">System — Hard Gate <span class="gate-badge gate-hard">CANNOT SKIP</span></div>
+            <div class="step-title">HSE induction checklist</div>
+            <div class="step-desc">Site rules, emergency procedures, PPE, hazard acknowledgement. Timestamped and logged in HSE module automatically.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-connector"><div class="step-dot contractor">C</div><div class="step-line"></div></div>
+          <div class="step-content">
+            <div class="step-who contractor">Invitee</div>
+            <div class="step-title">Role portal provisioned</div>
+            <div class="step-desc">Sidebar unlocked with role-specific modules only. No greyed-out items visible.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-connector"><div class="step-dot manager">M</div></div>
+          <div class="step-content">
+            <div class="step-who manager">Manager system</div>
+            <div class="step-title">Manager notified — member active</div>
+            <div class="step-desc">In-app and email notification. Induction record viewable in HSE module.</div>
+          </div>
+        </div>
+        <div class="gate-callout">
+          <div class="gate-callout-icon">⚑</div>
+          <div class="gate-callout-text"><strong>Hard gate enforcement:</strong> Step 3 is a system-enforced block. No module — including Dashboard — is accessible until HSE induction is completed and timestamped.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENT FLOW -->
+    <div class="flow-card">
+      <div class="flow-card-header">
+        <div class="flow-card-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <div>
+          <div class="flow-card-title">Payment flow — who gets paid</div>
+        </div>
+      </div>
+      <div class="flow-body">
+        <div class="payment-flow">
+          <div class="pf-node">
+            <div class="pf-icon client">🏢</div>
+            <div class="pf-label">Client</div>
+            <div class="pf-sublabel">Pays contract<br>funds</div>
+          </div>
+          <div class="pf-arrow">
+            <div class="pf-line"></div>
+            <div class="pf-arrow-label">→</div>
+          </div>
+          <div class="pf-node">
+            <div class="pf-icon escrow">🔒</div>
+            <div class="pf-label">OBELIK<br>Escrow</div>
+            <div class="pf-sublabel">Held milestone-<br>linked</div>
+          </div>
+          <div class="pf-arrow">
+            <div class="pf-line"></div>
+            <div class="pf-arrow-label">→</div>
+          </div>
+          <div class="pf-node">
+            <div class="pf-icon wallet">💼</div>
+            <div class="pf-label">Contractor<br>Wallet</div>
+            <div class="pf-sublabel">Manager<br>account</div>
+          </div>
+          <div class="pf-arrow">
+            <div class="pf-line"></div>
+            <div class="pf-arrow-label">→</div>
+          </div>
+          <div class="pf-node">
+            <div class="pf-icon bank">🏦</div>
+            <div class="pf-label">Firm Bank</div>
+            <div class="pf-sublabel">1–3 business<br>days</div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <div class="flow-step">
+            <div class="step-connector"><div class="step-dot contractor">SM</div><div class="step-line"></div></div>
+            <div class="step-content">
+              <div class="step-who contractor">Site Manager</div>
+              <div class="step-title">Confirms milestone work complete</div>
+              <div class="step-desc">Submits site diary evidence, ITP PASS records, and photos as progress proof.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="step-connector"><div class="step-dot qs">QS</div><div class="step-line"></div></div>
+            <div class="step-content">
+              <div class="step-who qs">QS / Commercial</div>
+              <div class="step-title">Prices and submits formal claim</div>
+              <div class="step-desc">QS prices against BOQ, applies 5% retention, formally submits to Manager system for certification.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="step-connector"><div class="step-dot manager">M</div><div class="step-line"></div></div>
+            <div class="step-content">
+              <div class="step-who manager">Manager system — certification</div>
+              <div class="step-title">Claim certified and funds released</div>
+              <div class="step-desc">Certified net payable moves from escrow to Contractor Wallet. Manager-only withdrawal to bank.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="step-connector"><div class="step-dot contractor">SM</div></div>
+            <div class="step-content">
+              <div class="step-who contractor">Site Manager — read access</div>
+              <div class="step-title">Wallet balance visible, withdrawal locked</div>
+              <div class="step-desc">Site Manager can see escrow status and wallet balance. Cannot withdraw. Escrow sidebar item not shown to HSE or Clerk of Works.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PROCUREMENT + BOQ LOGIC -->
+  <div class="section-label">05 · Procurement — BOQ validation logic</div>
+  <div class="flows-grid">
+    <div class="flow-card">
+      <div class="flow-card-header">
+        <div class="flow-card-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <div><div class="flow-card-title">MR approval routing — BOQ rules</div></div>
+      </div>
+      <div class="flow-body">
+        <table class="boq-table">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Routed to</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>MR item and quantity within BOQ allowance</td>
+              <td><span class="route-badge route-qs">QS — auto approved</span></td>
+            </tr>
+            <tr>
+              <td>MR item not in BOQ at all</td>
+              <td><span class="route-badge route-mgr">Manager — change order</span></td>
+            </tr>
+            <tr>
+              <td>MR quantity exceeds BOQ allowance</td>
+              <td><span class="route-badge route-mgr">Manager — variation</span></td>
+            </tr>
+            <tr>
+              <td>Vendor quote within BOQ unit rate</td>
+              <td><span class="route-badge route-qs">QS — can award</span></td>
+            </tr>
+            <tr>
+              <td>Vendor quote &gt;10% above BOQ rate</td>
+              <td><span class="route-badge route-mgr">Manager — cost deviation</span></td>
+            </tr>
+            <tr>
+              <td>Award value below Manager threshold</td>
+              <td><span class="route-badge route-qs">QS — auto award</span></td>
+            </tr>
+            <tr>
+              <td>Award value above Manager threshold</td>
+              <td><span class="route-badge route-mgr">Manager — final approval</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:10px; font-size:11px; color:var(--gray); line-height:1.5;">
+          BOQ data is consumed read-only via Manager system API. The contractor portal does not create or edit the BOQ — it validates MRs and benchmarks vendor quotes against it.
+        </div>
+      </div>
+    </div>
+
+    <!-- VENDOR INVITE -->
+    <div class="flow-card">
+      <div class="flow-card-header">
+        <div class="flow-card-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div><div class="flow-card-title">Vendor invitation — two methods</div></div>
+      </div>
+      <div class="flow-body">
+        <div style="font-size:12px; font-weight:500; color:var(--forest); margin-bottom:8px;">Method A — Shareable link (new vendors)</div>
+        <div class="link-example">
+          <div class="link-example-label">Generated URL — pre-loaded with project and MR data</div>
+          <div class="link-url">obelik.io/vendor/invite?ref=F26AF821&amp;mr=MR-001&amp;exp=2026-05-10</div>
+          <div class="link-note">Share via WhatsApp, email, or any channel. Vendor self-registers on OBELIK and submits quote directly. Quote auto-attaches to the MR on submission. Link expires on deadline.</div>
+        </div>
+
+        <div style="font-size:12px; font-weight:500; color:var(--forest); margin:14px 0 8px;">Method B — Direct registry invite (existing vendors)</div>
+        <div style="font-size:11.5px; color:var(--gray); line-height:1.5; background:var(--warm); border-radius:6px; padding:10px 12px;">
+          Search the OBELIK vendor registry by company name or CAC registration number. Existing OBELIK vendors receive a direct platform notification. No link sharing required. Quote submitted directly from their vendor portal.
+        </div>
+
+        <div style="margin-top:14px;">
+          <div class="flow-step">
+            <div class="step-connector"><div class="step-dot contractor">SM</div><div class="step-line"></div></div>
+            <div class="step-content">
+              <div class="step-who contractor">Site Manager / QS</div>
+              <div class="step-title">Generate link or search registry</div>
+              <div class="step-desc">MR must be cleared by QS-BOQ check first. Link generation only available on approved MRs.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="step-connector"><div class="step-dot contractor">QS</div><div class="step-line"></div></div>
+            <div class="step-content">
+              <div class="step-who qs">QS / Commercial</div>
+              <div class="step-title">Score quotes side by side against BOQ rate</div>
+              <div class="step-desc">System flags lowest price and highlights any quote exceeding BOQ rate by &gt;10% in amber.</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="step-connector"><div class="step-dot qs">QS</div></div>
+            <div class="step-content">
+              <div class="step-who qs">QS — or Manager if deviation</div>
+              <div class="step-title">Award contract</div>
+              <div class="step-desc">Within BOQ rate and below threshold: QS awards directly. Above threshold or deviation: routes to Manager.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VENDOR PORTAL ACCESS -->
+  <div class="section-label">06 · Vendor portal — what vendors can and cannot see</div>
+  <div class="vendor-grid">
+    <div class="vendor-card">
+      <div class="vendor-header">
+        <div class="vendor-header-title">Vendor can access</div>
+        <div class="vendor-header-sub">Scope-limited, purposeful view</div>
+      </div>
+      <div class="vendor-body">
+        <div class="access-row"><span class="access-label">Quote submission (via MR invite link)</span><span class="access-badge access-yes">Full</span></div>
+        <div class="access-row"><span class="access-label">Their awarded contracts</span><span class="access-badge access-yes">Full</span></div>
+        <div class="access-row"><span class="access-label">Delivery confirmation &amp; upload</span><span class="access-badge access-yes">Full</span></div>
+        <div class="access-row"><span class="access-label">Own invoice / payment status</span><span class="access-badge access-read">Read — own only</span></div>
+        <div class="access-row"><span class="access-label">HSE requirements for their scope</span><span class="access-badge access-read">Read — their scope</span></div>
+        <div class="access-row"><span class="access-label">Drawings and specs shared with them</span><span class="access-badge access-read">Read — shared only</span></div>
+      </div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-header">
+        <div class="vendor-header-title">Vendor cannot see</div>
+        <div class="vendor-header-sub">Strict data boundary — commercially sensitive</div>
+      </div>
+      <div class="vendor-body">
+        <div class="access-row"><span class="access-label">Other vendors' quotes</span><span class="access-badge access-no">None — commercial</span></div>
+        <div class="access-row"><span class="access-label">Contractor internal budget / costs</span><span class="access-badge access-no">None — confidential</span></div>
+        <div class="access-row"><span class="access-label">Contractor team details</span><span class="access-badge access-no">None</span></div>
+        <div class="access-row"><span class="access-label">Escrow wallet or payment claims</span><span class="access-badge access-no">None — internal finance</span></div>
+        <div class="access-row"><span class="access-label">Full drawing register</span><span class="access-badge access-no">None — scope only</span></div>
+        <div class="access-row"><span class="access-label">Contract award decisions</span><span class="access-badge access-no">None</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUT OF SCOPE -->
+  <div class="section-label">07 · Out of scope — Manager system already built</div>
+  <div style="background:white; border:0.5px solid var(--border-strong); border-radius:12px; padding:20px 24px; margin-bottom:20px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px 24px;">
+      <div style="font-size:12px; color:var(--gray); padding:5px 0; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:7px;"><span style="color:#c0392b; font-size:14px;">✕</span>Manager login and dashboard</div>
+      <div style="font-size:12px; color:var(--gray); padding:5px 0; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:7px;"><span style="color:#c0392b; font-size:14px;">✕</span>Escrow withdrawal and bank transfer</div>
+      <div style="font-size:12px; color:var(--gray); padding:5px 0; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:7px;"><span style="color:#c0392b; font-size:14px;">✕</span>Payment claim certification and release</div>
+      <div style="font-size:12px; color:var(--gray); padding:5px 0; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:7px;"><span style="color:#c0392b; font-size:14px;">✕</span>Team invite creation and role assignment</div>
+      <div style="font-size:12px; color:var(--gray); padding:5px 0; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:7px;"><span style="color:#c0392b; font-size:14px;">✕</span>Vendor registry management</div>
+      <div style="font-size:12px; color:var(--gray); padding:5px 0; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:7px;"><span style="color:#c0392b; font-size:14px;">✕</span>Change order and variation approval</div>
+      <div style="font-size:12px; color:var(--gray); padding:5px 0; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:7px;"><span style="color:#c0392b; font-size:14px;">✕</span>Contract award above threshold</div>
+      <div style="font-size:12px; color:var(--gray); padding:5px 0; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:7px;"><span style="color:#c0392b; font-size:14px;">✕</span>Project creation and setup</div>
+      <div style="font-size:12px; color:var(--gray); padding:5px 0; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:7px;"><span style="color:#c0392b; font-size:14px;">✕</span>BOQ creation and management</div>
+    </div>
+    <div style="margin-top:12px; font-size:11.5px; color:var(--gray); line-height:1.5;">
+      BOQ data is consumed read-only via the Manager system API. The contractor portal validates MRs and benchmarks vendor quotes against it but never writes to it. All Manager-gated approval actions (change orders, claim certification, award above threshold) are API calls that trigger workflows in the existing Manager system.
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <span class="footer-brand">OBELIK · CONTRACTOR PORTAL · ARCHITECTURE SPECIFICATION</span>
+  <span class="footer-note">Anambra City Park · Ref F26AF821 · April 2026</span>
+</footer>
+
+</body>
+</html>
